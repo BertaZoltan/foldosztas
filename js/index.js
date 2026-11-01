@@ -16,9 +16,13 @@ function handleStartButtonClick()
     }
 
     // hiba jelzése
+}
 
-
+function handleFieldClick(event)
+{
+    console.log(event.target);
 }
 
 
 startButton.addEventListener('click', handleStartButtonClick);
+gameContainer.addEventListener('click', handleFieldClick);

@@ -1,0 +1,39 @@
+/*#gameContainer {
+    width: 250px;
+    margin: 0 auto; 
+}
+.col img {
+    display: block;
+    width: 100%;
+    height: auto;
+}*/
+
+.col img {
+    aspect-ratio: 1; 
+    display: block;
+}
+
+#gameContainer {
+    width: fit-content;
+    margin: 0 auto;
+    padding: 0;
+}
+
+#gameContainer .row {
+    width: fit-content;
+    margin: 0;
+    display: flex;
+    flex-wrap: nowrap;
+}
+
+#gameContainer .col {
+    padding: 0 !important;
+    flex: none !important;
+    width: auto !important;
+}
+
+#gameContainer img {
+    width: 80px; 
+    height: 80px;
+    display: block;
+}
