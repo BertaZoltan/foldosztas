@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <div id="mainPage">
+
+        <h1>Nevenincs király földosztása</h1>
+
+        
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required> <br>
+
+        <label for="level">Válassz nehézségi szintet:</label>
+        <select id="diff" name="level" required>
+            <option value="" disabled selected>-- Kérlek, válassz! --</option>
+            <option value="easy">könnyű</option>
+            <option value="medium">közepes</option>
+            <option value="hard">nehéz</option>
+        </select>
+
+        <br>
+
+        <button type="submit" id="start">Mehet</button>
+        
+    </div>
+
+    <div id="gamePage" hidden>
+        <div id="gameContainer">
+
+        </div>
+    </div>
+    
+    <script src="/js/data.js"></script>
+    <script src="/js/logic.js"></script>
+    <script src="/js/index.js"></script>
+
+</body>
+</html>
