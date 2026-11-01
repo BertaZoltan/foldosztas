@@ -1,12 +1,7 @@
-/*#gameContainer {
-    width: 250px;
-    margin: 0 auto; 
+img.kijelolve {
+  outline: 4px solid #ffc107; /* Sárga kiemelés */
+  outline-offset: -4px;        /* A képen BELÜLRE húzza a keretet */
 }
-.col img {
-    display: block;
-    width: 100%;
-    height: auto;
-}*/
 
 .col img {
     aspect-ratio: 1; 

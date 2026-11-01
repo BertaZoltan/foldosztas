@@ -18,11 +18,43 @@ function handleStartButtonClick()
     // hiba jelzése
 }
 
-function handleFieldClick(event)
+function handleFieldLeftClick(event)
 {
-    console.log(event.target);
+
+    if(event.button === 0)
+    {
+        if(event.target.matches("img"))
+        {
+            let cell = event.target.closest(".col");
+
+            const x = parseInt(cell.id / 10);
+            const y = parseInt(cell.id % 10);
+
+            if(map.getGrid[x][y] === "grass")
+            {
+                map.getGrid[x][y] = "barrier";
+                cell.innerHTML = `<img src="/media/barrier.png">`;
+            }
+            else if(map.getGrid[x][y] === "barrier")
+            {
+                map.getGrid[x][y] = "grass";
+                cell.innerHTML = `<img src="/media/grass.png">`;
+            }
+        }
+    }
+}
+
+function handleFieldRightClick(event)
+{
+    event.preventDefault();
+
+    if(event.target.matches("img"))
+    {
+        event.target.classList.toggle("kijelolve");
+    }
 }
 
 
 startButton.addEventListener('click', handleStartButtonClick);
-gameContainer.addEventListener('click', handleFieldClick);
+gameContainer.addEventListener('click', handleFieldLeftClick);
+gameContainer.addEventListener('contextmenu', handleFieldRightClick);

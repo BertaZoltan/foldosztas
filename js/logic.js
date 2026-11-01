@@ -1,3 +1,5 @@
+let map;
+
 class GameMap
 {
     #rows;
@@ -9,6 +11,10 @@ class GameMap
         this.#rows = rows;
         this.#columns = cols;
         this.#grid = grid;
+    }
+
+    get getGrid() {
+        return this.#grid;
     }
 
     generateMap(gameContainer)
@@ -25,11 +31,11 @@ class GameMap
 
                 if(this.#grid[i][j] === "grass")
                 {
-                    rowHTML += `<div class="col"><img src="/media/grass.png"></div>`;
+                    rowHTML += `<div class="col g-col-0 justify-content-center" id=${i*10 + j}><img src="/media/grass.png"></div>`;
                 }
                 else if(this.#grid[i][j] instanceof House)
                 {
-                    rowHTML += `<div class="col g-col-0 justify-content-center"><img src="/media/house_${this.#grid[i][j].personCount}.png"></div>`;
+                    rowHTML += `<div class="col g-col-0 justify-content-center" id=${i*10 + j}><img src="/media/house_${this.#grid[i][j].personCount}.png"></div>`;
                 }
 
             }
@@ -53,18 +59,18 @@ function generateGame(difficulty, gameContainer)
     if(difficulty === "easy")
     {
 
-        const map = new GameMap(easyMap.rows, easyMap.columns, easyMap.map);
+        map = new GameMap(easyMap.rows, easyMap.columns, easyMap.map.map(row => [...row]));
         map.generateMap(gameContainer);
 
     }
     else if(difficulty === "medium")
     {
-        const map = new GameMap(mediumMap.rows, mediumMap.columns, mediumMap.map);
+        map = new GameMap(mediumMap.rows, mediumMap.columns, mediumMap.map.map(row => [...row]));
         map.generateMap(gameContainer);
     }
     else
     {
-        const map = new GameMap(hardMap.rows, hardMap.columns, hardMap.map);
+        map = new GameMap(hardMap.rows, hardMap.columns, hardMap.map.map(row => [...row]));
         map.generateMap(gameContainer);
     }
     
