@@ -1,9 +1,9 @@
 const mainPage = document.querySelector("#mainPage");
 const gamePage = document.querySelector("#gamePage");
+const gameContainer = document.querySelector("#gameContainer");
 const playerName = document.querySelector("#name");
 const selectedDifficulty = document.querySelector("#diff");
 const startButton = document.querySelector("#start");
-const gameContainer = document.querySelector("#gameContainer");
 
 function handleStartButtonClick()
 {
@@ -11,6 +11,8 @@ function handleStartButtonClick()
     {
         mainPage.hidden = true;
         gamePage.hidden = false;
+
+        // showGamePage();
 
         generateGame(selectedDifficulty.value, gameContainer);
     }
@@ -27,8 +29,8 @@ function handleFieldLeftClick(event)
         {
             let cell = event.target.closest(".col");
 
-            const x = parseInt(cell.id / 10);
-            const y = parseInt(cell.id % 10);
+            const x = parseInt(cell.dataset.row);
+            const y = parseInt(cell.dataset.col);
 
             if(map.getGrid[x][y] === "grass")
             {

@@ -19,35 +19,9 @@ class GameMap
 
     generateMap(gameContainer)
     {
-        let fullHTML = "";
-        gameContainer.innerHTML = "";
-
-        for(let i = 0;i<this.#rows;i++)
-        {
-            let rowHTML = `<div class="row g-0" id="sor${i}">`;
-
-            for(let j = 0;j<this.#columns;j++)
-            {
-
-                if(this.#grid[i][j] === "grass")
-                {
-                    rowHTML += `<div class="col g-col-0 justify-content-center" id=${i*10 + j}><img src="/media/grass.png"></div>`;
-                }
-                else if(this.#grid[i][j] instanceof House)
-                {
-                    rowHTML += `<div class="col g-col-0 justify-content-center" id=${i*10 + j}><img src="/media/house_${this.#grid[i][j].personCount}.png"></div>`;
-                }
-
-            }
-            rowHTML += `</div>`;
-            fullHTML += rowHTML;
-        }
-
-        gameContainer.innerHTML = fullHTML;
+        gameContainer.innerHTML = generateGrid(this.#grid);
     }
 }
-
-
 
 function isFormCorrect(name)
 {

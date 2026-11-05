@@ -11,8 +11,8 @@ projekt-gyoker/
 │   └── reset.css           # Alapértelmezett böngészőstílusok tisztítása (opcionális)
 │
 ├── js/                     # JavaScript logika
-│   ├── app.js              # Belépési pont: DOM lekérések, eseménykezelők (Event Handlers)
-│   ├── state.js            # Adatok és állapotkezelés (Data / State)
+│   ├── index.js              # Belépési pont: DOM lekérések, eseménykezelők (Event Handlers)
+│   ├── data.js            # Adatok és állapotkezelés (Data / State)
 │   ├── logic.js            # Üzleti logika, tiszta számítások és algoritmusok ((Business) Logic)
 │   ├── generators.js       # HTML-generáló és kirajzoló sablonok (HTML Generators)
 │   └── utils.js            # Újrafelhasználható segédfüggvények (pl. delegate, formázók)
