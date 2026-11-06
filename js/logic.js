@@ -90,8 +90,90 @@ function checkValidity(gameContainer)
         }
     }
 
-    checkWallsValidity();
-    checkLandsValidity();
+    checkBlockWallsValidity()
+
+    if(areWallsConnected())
+    {
+        checkLandsValidity();
+    }
+
+}
+
+function areWallsConnected()
+{
+    let countBarrierCells = 0;
+    let firstWall = undefined;
+
+    map.getGrid.forEach((row, r) => row.forEach((cell, c) => {
+        if(cell === "barrier")
+        {
+            countBarrierCells++;
+
+            if(firstWall == undefined)
+            {
+                firstWall = [r, c];
+            }
+        }
+    }));
+
+    const connectedCount = startBarrierBFS(firstWall);
+
+    return countBarrierCells === connectedCount && countBarrierCells != 1;
+}
+
+function startBarrierBFS(firstWall)
+{
+    let count = 1;
+
+    let queue = new Queue();
+
+    queue.add(firstWall);
+
+    let visited = [];
+    visited.push(firstWall);
+
+    while(!queue.isEmpty())
+    {
+        const u = queue.remove();
+
+        let neighbors = [];
+
+        if(u[0] !== 0)
+        {
+            neighbors.push([u[0]-1, u[1]]);
+        }
+
+        if(u[0] !== map.getRows-1)
+        {
+            neighbors.push([u[0]+1, u[1]]);
+        }
+
+        if(u[1] !== 0)
+        {
+            neighbors.push([u[0], u[1]-1]);
+        }
+
+        if(u[1] !== map.getColumns-1)
+        {
+            neighbors.push([u[0], u[1]+1]);
+        }
+
+        neighbors.forEach(cell => {
+
+            if(map.getGrid[cell[0]][cell[1]] === "barrier" && !includesElement(visited, [cell[0], cell[1]]))
+            {
+                count++;
+
+                visited.push([cell[0], cell[1]]);
+
+                queue.add([cell[0], cell[1]]);
+            }
+
+        });
+    }
+
+
+    return count;
 }
 
 function checkLandsValidity()
@@ -155,7 +237,7 @@ function startLandBFS(x, y)
 
         neighbors.forEach(cell => {
 
-            if(map.getGrid[cell[0]][cell[1]] != "barrier" && !includesElement(visited, [cell[0], cell[1]]))
+            if(map.getGrid[cell[0]][cell[1]] !== "barrier" && !includesElement(visited, [cell[0], cell[1]]))
             {
                 count++;
 
@@ -181,7 +263,7 @@ function includesElement(array, coord)
     return false;
 }
 
-function checkWallsValidity()
+function checkBlockWallsValidity()
 {
     
     for(let i = 0;i<map.getRows-1; i++)
@@ -196,18 +278,9 @@ function checkWallsValidity()
                 markCellAsInvalid(i+1, j);
                 markCellAsInvalid(i, j+1);
                 markCellAsInvalid(i+1, j+1);
+
             }
         }
     }
-
-    let countBarrierCells = 0;
-
-    map.getGrid.forEach(row => row.forEach(cell => {
-        if(cell === "barrier")
-        {
-            countBarrierCells++;
-        }
-    }));
-
     
 }
