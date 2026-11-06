@@ -55,13 +55,13 @@ function handleFieldLeftClick(event)
             {
                 map.getGrid[x][y] = "barrier";
                 cell.innerHTML = `<img src="/media/barrier.png">`;
-                checkValidity(cell, x, y);
+                checkValidity(gameContainer);
             }
             else if(map.getGrid[x][y] === "barrier")
             {
                 map.getGrid[x][y] = "grass";
                 cell.innerHTML = `<img src="/media/grass.png">`;
-                checkValidity(cell, x, y);
+                checkValidity(gameContainer);
             }
         }
     }
@@ -80,6 +80,13 @@ function handleFieldRightClick(event)
     {
         cell.classList.toggle("kijelolve");
     }
+}
+
+function markCellAsInvalid(x, y)
+{
+    const cell = document.querySelector(`.col[data-row="${x}"][data-col="${y}"]`);
+
+    cell.classList.add("illegalCell");
 }
 
 rulesButton.addEventListener('click', () => rulesBox.hidden = !rulesBox.hidden);
