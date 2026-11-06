@@ -1,5 +1,10 @@
-img.kijelolve {
+.col.kijelolve {
   outline: 4px solid #ffc107; /* Sárga kiemelés */
+  outline-offset: -4px;        /* A képen BELÜLRE húzza a keretet */
+}
+
+.col.illegalCell {
+  outline: 4px solid #ff0707; /* Sárga kiemelés */
   outline-offset: -4px;        /* A képen BELÜLRE húzza a keretet */
 }
 

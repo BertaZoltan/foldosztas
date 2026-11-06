@@ -17,15 +17,18 @@ class GameMap
         return this.#grid;
     }
 
+    get getRows() {
+        return this.#rows;
+    }
+
+    get getColumns() {
+        return this.#columns;
+    }
+
     generateMap(gameContainer)
     {
         gameContainer.innerHTML = generateGrid(this.#grid);
     }
-}
-
-function isFormCorrect(name)
-{
-    return true;
 }
 
 function generateGame(difficulty, gameContainer)
@@ -47,5 +50,15 @@ function generateGame(difficulty, gameContainer)
         map = new GameMap(hardMap.rows, hardMap.columns, hardMap.map.map(row => [...row]));
         map.generateMap(gameContainer);
     }
+    
+}
+
+function checkValidity(x, y)
+{
+    checkWallsValidity(x, y)
+}
+
+function checkWallsValidity(x, y)
+{
     
 }

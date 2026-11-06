@@ -12,8 +12,8 @@
 
         <h1>Nevenincs király földosztása</h1>
 
-        
-        <label for="name">Name</label>
+        <ul id="formProblems"></ul>
+        <label for="name">Név: </label>
         <input type="text" id="name" name="name" required> <br>
 
         <label for="level">Válassz nehézségi szintet:</label>
@@ -26,7 +26,19 @@
 
         <br>
 
-        <button type="submit" id="start">Mehet</button>
+        <button type="submit" id="start">Játék indítása</button>
+
+        <button id="rulesButton">Játékszabályok</button>
+
+        <div id="rulesBox" hidden>
+            <p>A játék célja, hogy a rácson található házak köré a rajtuk lévő számnak megfelelő méretű, 
+             kerítésekkel elhatárolt kerteket alakíts ki. Minden házhoz egyetlen, vízszintesen és függőlegesen 
+             összefüggő kert tartozik. A különböző kertek mezői oldalról nem, kizárólag átlósan érintkezhetnek egymással.
+              A lehelyezett kerítéseknek a teljes pályán egyetlen, megszakítás nélkül összefüggő hálózatot kell alkotniuk úgy, 
+              hogy sehol sem formálhatnak 2×2-es zárt négyzetes tömböt. 
+              A mezőkre kattintva a bal egérgombbal válthatsz a fű és a kerítés között, a jobb egérgombbal pedig 
+              segédjelölést helyezhetsz el a biztos lépések megtervezéséhez.</p>
+        </div>
         
     </div>
 
