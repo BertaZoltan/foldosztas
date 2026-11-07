@@ -1,11 +1,11 @@
-.col.kijelolve {
-  outline: 4px solid #ffc107; /* Sárga kiemelés */
-  outline-offset: -4px;        /* A képen BELÜLRE húzza a keretet */
+.col.marked {
+  outline: 4px solid #ffc107;
+  outline-offset: -4px;
 }
 
 .col.illegalCell {
-  outline: 4px solid #ff0707; /* Sárga kiemelés */
-  outline-offset: -4px;        /* A képen BELÜLRE húzza a keretet */
+  outline: 4px solid #ff0707;
+  outline-offset: -4px;
 }
 
 .col img {

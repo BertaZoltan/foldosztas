@@ -1,3 +1,8 @@
+import { Stopwatch } from './timer.js';
+import { GameMap, House, easyMap, mediumMap, hardMap } from './state.js';
+import { generateGrid } from './generators.js';
+import { checkValidity } from './logic.js';
+
 const mainPage = document.querySelector("#mainPage");
 const gamePage = document.querySelector("#gamePage");
 const gameContainer = document.querySelector("#gameContainer");
@@ -12,10 +17,19 @@ const victoryPage = document.querySelector("#victoryPage");
 const mainPageButton = document.querySelector("#mainPageButton");
 const playerDisplay = document.querySelector("#playerDisplay");
 const difficultyDisplay = document.querySelector("#difficultyDisplay");
+const victoryMessage = document.querySelector("#victoryMessage");
 
 const stopwatch = new Stopwatch((timeString) => {
     timerDisplay.textContent = timeString;
 });
+
+const mapType = {
+    easy: easyMap,
+    medium: mediumMap,
+    hard: hardMap
+};
+
+let map = null;
 
 function isFormCorrect()
 {
@@ -37,68 +51,74 @@ function isFormCorrect()
 
 function handleStartButtonClick()
 {
-    if(isFormCorrect())
+    if(!isFormCorrect())
     {
-        mainPage.hidden = true;
-        gamePage.hidden = false;
-
-        generateGame(selectedDifficulty.value, gameContainer);
-
-        playerDisplay.innerHTML = playerName.value;
-        difficultyDisplay.innerHTML = selectedDifficulty.querySelector("option:checked").innerHTML;
-
-        stopwatch.reset();
-        stopwatch.start();
+        return;
     }
+
+    mainPage.hidden = true;
+    gamePage.hidden = false;
+
+    const mapPreset = mapType[selectedDifficulty.value];
+
+    map = new GameMap(mapPreset.rows, mapPreset.columns, mapPreset.map.map(row => [...row]));
+
+    gameContainer.innerHTML = generateGrid(map.grid);
+
+    playerDisplay.innerHTML = playerName.value;
+    difficultyDisplay.innerHTML = selectedDifficulty.querySelector("option:checked").innerHTML;
+
+    stopwatch.reset();
+    stopwatch.start();
 }
 
 function handleFieldLeftClick(event)
 {
-    if(event.button === 0)
+    if(event.button !== 0 || !event.target.matches("img"))
     {
-        if(event.target.matches("img"))
+        return;
+    }
+    
+    const cell = event.target.closest(".col");
+
+    const x = parseInt(cell.dataset.row);
+    const y = parseInt(cell.dataset.col);
+
+    if(map.grid[x][y] === "grass")
+    {
+        map.setCell(x, y, "barrier");
+        cell.innerHTML = `<img src="/media/barrier.png">`;
+
+        if(checkValidity(map, gameContainer))
         {
-            let cell = event.target.closest(".col");
-
-            const x = parseInt(cell.dataset.row);
-            const y = parseInt(cell.dataset.col);
-
-            if(map.getGrid[x][y] === "grass")
-            {
-                map.getGrid[x][y] = "barrier";
-                cell.innerHTML = `<img src="/media/barrier.png">`;
-
-                if(checkValidity(gameContainer))
-                {
-                    handleVictory();
-                }
-            }
-            else if(map.getGrid[x][y] === "barrier")
-            {
-                map.getGrid[x][y] = "grass";
-                cell.innerHTML = `<img src="/media/grass.png">`;
-                
-                if(checkValidity(gameContainer))
-                {
-                    handleVictory();
-                }
-            }
+            handleVictory();
         }
     }
+    else if(map.grid[x][y] === "barrier")
+    {
+        map.setCell(x, y, "grass");
+        cell.innerHTML = `<img src="/media/grass.png">`;
+        
+        if(checkValidity(map, gameContainer))
+        {
+            handleVictory();
+        }
+    }
+        
 }
 
 function handleFieldRightClick(event)
 {
     event.preventDefault();
 
-    let cell = event.target.closest(".col");
+    const cell = event.target.closest(".col");
 
     const x = parseInt(cell.dataset.row);
     const y = parseInt(cell.dataset.col);
 
-    if(event.target.matches("img") && !(map.getGrid[x][y] instanceof House))
+    if(event.target.matches("img") && !(map.grid[x][y] instanceof House))
     {
-        cell.classList.toggle("kijelolve");
+        cell.classList.toggle("marked");
     }
 }
 
@@ -106,27 +126,16 @@ function handleVictory()
 {
     stopwatch.pause();
 
-    const finalTime = stopwatch.formattedTime;
-    const finalSeconds = stopwatch.elapsedSeconds;
-
-
     gamePage.hidden = true;
     victoryPage.hidden = false;
 
-    const victoryMessage = document.querySelector("#victoryMessage");
-
-    victoryMessage.innerHTML = `Gratulálok! Befejezési idő: ${finalTime}`;
-}
-
-function markCellAsInvalid(x, y)
-{
-    const cell = document.querySelector(`.col[data-row="${x}"][data-col="${y}"]`);
-
-    cell.classList.add("illegalCell");
+    victoryMessage.innerHTML = `Gratulálok! Befejezési idő: ${stopwatch.formattedTime}`;
 }
 
 rulesButton.addEventListener('click', () => rulesBox.hidden = !rulesBox.hidden);
 startButton.addEventListener('click', handleStartButtonClick);
 gameContainer.addEventListener('click', handleFieldLeftClick);
 gameContainer.addEventListener('contextmenu', handleFieldRightClick);
-mainPageButton.addEventListener('click', () => {victoryPage.hidden = true; mainPage.hidden = false;});
+mainPageButton.addEventListener('click', () => {
+    victoryPage.hidden = true; mainPage.hidden = false;
+});

@@ -1,4 +1,34 @@
-class House{
+export class GameMap
+{
+    #rows;
+    #columns;
+    #grid;
+
+    constructor(rows, cols, grid)
+    {
+        this.#rows = rows;
+        this.#columns = cols;
+        this.#grid = grid;
+    }
+
+    get grid() {
+        return this.#grid;
+    }
+
+    get rows() {
+        return this.#rows;
+    }
+
+    get columns() {
+        return this.#columns;
+    }
+
+    setCell(r, c, value) {
+        this.#grid[r][c] = value;
+    }
+}
+
+export class House{
     #personCount;
 
     constructor(num){
@@ -10,7 +40,7 @@ class House{
     }
 };
 
-const easyMap = {
+export const easyMap = {
     rows: 5,
     columns: 5,
 
@@ -23,7 +53,7 @@ const easyMap = {
     ]
 };
 
-const mediumMap = {
+export const mediumMap = {
     rows: 7,
     columns: 7,
 
@@ -38,7 +68,7 @@ const mediumMap = {
     ]
 };
 
-const hardMap = {
+export const hardMap = {
     rows: 10,
     columns: 10,
 

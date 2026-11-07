@@ -1,115 +1,30 @@
-let map;
+import {House} from './state.js';
+import {Queue} from './utils.js';
+import { markCellAsInvalid, clearErrors } from './generators.js';
 
-class GameMap
+export function checkValidity(map, gameContainer)
 {
-    #rows;
-    #columns;
-    #grid;
+    clearErrors(gameContainer);
 
-    constructor(rows, cols, grid)
+    let blockWallsCorrect = checkBlockWallsValidity(map, gameContainer);
+
+    if(areWallsConnected(map))
     {
-        this.#rows = rows;
-        this.#columns = cols;
-        this.#grid = grid;
-    }
-
-    get getGrid() {
-        return this.#grid;
-    }
-
-    get getRows() {
-        return this.#rows;
-    }
-
-    get getColumns() {
-        return this.#columns;
-    }
-
-    generateMap(gameContainer)
-    {
-        gameContainer.innerHTML = generateGrid(this.#grid);
-    }
-}
-
-class Queue
-{
-    #array;
-
-    constructor()
-    {
-        this.#array = [];
-    }
-
-    add(element)
-    {
-        this.#array.unshift(element);
-    }
-
-    remove()
-    {
-        return this.#array.pop();
-    }
-
-    isEmpty()
-    {
-        return this.#array.length === 0;
-    }
-}
-
-function generateGame(difficulty, gameContainer)
-{
-    if(difficulty === "easy")
-    {
-
-        map = new GameMap(easyMap.rows, easyMap.columns, easyMap.map.map(row => [...row]));
-        map.generateMap(gameContainer);
-
-    }
-    else if(difficulty === "medium")
-    {
-        map = new GameMap(mediumMap.rows, mediumMap.columns, mediumMap.map.map(row => [...row]));
-        map.generateMap(gameContainer);
-    }
-    else
-    {
-        map = new GameMap(hardMap.rows, hardMap.columns, hardMap.map.map(row => [...row]));
-        map.generateMap(gameContainer);
-    }
-    
-}
-
-function checkValidity(gameContainer)
-{
-    for (let r = 0; r < map.getRows; r++)
-    {
-        for (let c = 0; c < map.getColumns; c++)
-        {
-            const cell = gameContainer.querySelector(`.col[data-row="${r}"][data-col="${c}"]`);
-        
-            cell.classList.remove("illegalCell");
-        }
-    }
-
-    let blockWallsCorrect = checkBlockWallsValidity();
-
-    if(areWallsConnected())
-    {
-        if(checkLandsValidity() && blockWallsCorrect)
+        if(checkLandsValidity(map, gameContainer) && blockWallsCorrect)
         {
             return true;
         }
     }
 
     return false;
-
 }
 
-function areWallsConnected()
+function areWallsConnected(map)
 {
     let countBarrierCells = 0;
     let firstWall = undefined;
 
-    map.getGrid.forEach((row, r) => row.forEach((cell, c) => {
+    map.grid.forEach((row, r) => row.forEach((cell, c) => {
         if(cell === "barrier")
         {
             countBarrierCells++;
@@ -121,94 +36,12 @@ function areWallsConnected()
         }
     }));
 
-    const connectedCount = startBarrierBFS(firstWall);
+    const connectedCount = startBFS(map, firstWall[0], firstWall[1], (cell) => cell === "barrier");
 
     return countBarrierCells === connectedCount && countBarrierCells != 1;
 }
 
-function startBarrierBFS(firstWall)
-{
-    let count = 1;
-
-    let queue = new Queue();
-
-    queue.add(firstWall);
-
-    let visited = [];
-    visited.push(firstWall);
-
-    while(!queue.isEmpty())
-    {
-        const u = queue.remove();
-
-        let neighbors = [];
-
-        if(u[0] !== 0)
-        {
-            neighbors.push([u[0]-1, u[1]]);
-        }
-
-        if(u[0] !== map.getRows-1)
-        {
-            neighbors.push([u[0]+1, u[1]]);
-        }
-
-        if(u[1] !== 0)
-        {
-            neighbors.push([u[0], u[1]-1]);
-        }
-
-        if(u[1] !== map.getColumns-1)
-        {
-            neighbors.push([u[0], u[1]+1]);
-        }
-
-        neighbors.forEach(cell => {
-
-            if(map.getGrid[cell[0]][cell[1]] === "barrier" && !includesElement(visited, [cell[0], cell[1]]))
-            {
-                count++;
-
-                visited.push([cell[0], cell[1]]);
-
-                queue.add([cell[0], cell[1]]);
-            }
-
-        });
-    }
-
-
-    return count;
-}
-
-function checkLandsValidity()
-{
-    let isValid = true;
-    map.getGrid.forEach((row, r) => row.forEach((cell, c) => {
-
-        if(cell instanceof House)
-        {
-            const landCount = startLandBFS(r, c);
-
-            if(landCount < cell.personCount)
-            {
-                markCellAsInvalid(r, c);
-                isValid = false;
-            }
-
-            if(landCount > cell.personCount)
-            {
-                markCellAsInvalid(r, c);
-                isValid = false;
-            }
-        }
-
-    }));
-
-    return isValid;
-}
-
-function startLandBFS(x, y)
+function startBFS(map, x, y, condition)
 {
     let count = 1;
 
@@ -230,7 +63,7 @@ function startLandBFS(x, y)
             neighbors.push([u[0]-1, u[1]]);
         }
 
-        if(u[0] !== map.getRows-1)
+        if(u[0] !== map.rows-1)
         {
             neighbors.push([u[0]+1, u[1]]);
         }
@@ -240,14 +73,151 @@ function startLandBFS(x, y)
             neighbors.push([u[0], u[1]-1]);
         }
 
-        if(u[1] !== map.getColumns-1)
+        if(u[1] !== map.columns-1)
         {
             neighbors.push([u[0], u[1]+1]);
         }
 
         neighbors.forEach(cell => {
 
-            if(map.getGrid[cell[0]][cell[1]] !== "barrier" && !includesElement(visited, [cell[0], cell[1]]))
+            if(condition(map.grid[cell[0]][cell[1]]) && !includesElement(visited, [cell[0], cell[1]]))
+            {
+                count++;
+
+                visited.push([cell[0], cell[1]]);
+
+                queue.add([cell[0], cell[1]]);
+            }
+
+        });
+    }
+
+
+    return count;
+}
+
+function startBarrierBFS(map, firstWall)
+{
+    let count = 1;
+
+    let queue = new Queue();
+
+    queue.add(firstWall);
+
+    let visited = [];
+    visited.push(firstWall);
+
+    while(!queue.isEmpty())
+    {
+        const u = queue.remove();
+
+        let neighbors = [];
+
+        if(u[0] !== 0)
+        {
+            neighbors.push([u[0]-1, u[1]]);
+        }
+
+        if(u[0] !== map.rows-1)
+        {
+            neighbors.push([u[0]+1, u[1]]);
+        }
+
+        if(u[1] !== 0)
+        {
+            neighbors.push([u[0], u[1]-1]);
+        }
+
+        if(u[1] !== map.columns-1)
+        {
+            neighbors.push([u[0], u[1]+1]);
+        }
+
+        neighbors.forEach(cell => {
+
+            if(map.grid[cell[0]][cell[1]] === "barrier" && !includesElement(visited, [cell[0], cell[1]]))
+            {
+                count++;
+
+                visited.push([cell[0], cell[1]]);
+
+                queue.add([cell[0], cell[1]]);
+            }
+
+        });
+    }
+
+
+    return count;
+}
+
+function checkLandsValidity(map, gameContainer)
+{
+    let isValid = true;
+    map.grid.forEach((row, r) => row.forEach((cell, c) => {
+
+        if(cell instanceof House)
+        {
+            const landCount = startBFS(map, r, c, (cell) => cell !== "barrier");
+
+            if(landCount < cell.personCount)
+            {
+                markCellAsInvalid(gameContainer, r, c);
+                isValid = false;
+            }
+
+            if(landCount > cell.personCount)
+            {
+                markCellAsInvalid(gameContainer, r, c);
+                isValid = false;
+            }
+        }
+
+    }));
+
+    return isValid;
+}
+
+function startLandBFS(map, x, y)
+{
+    let count = 1;
+
+    let queue = new Queue();
+
+    queue.add([x, y]);
+
+    let visited = [];
+    visited.push([x,y]);
+
+    while(!queue.isEmpty())
+    {
+        const u = queue.remove();
+
+        let neighbors = [];
+
+        if(u[0] !== 0)
+        {
+            neighbors.push([u[0]-1, u[1]]);
+        }
+
+        if(u[0] !== map.rows-1)
+        {
+            neighbors.push([u[0]+1, u[1]]);
+        }
+
+        if(u[1] !== 0)
+        {
+            neighbors.push([u[0], u[1]-1]);
+        }
+
+        if(u[1] !== map.columns-1)
+        {
+            neighbors.push([u[0], u[1]+1]);
+        }
+
+        neighbors.forEach(cell => {
+
+            if(map.grid[cell[0]][cell[1]] !== "barrier" && !includesElement(visited, [cell[0], cell[1]]))
             {
                 count++;
 
@@ -273,21 +243,21 @@ function includesElement(array, coord)
     return false;
 }
 
-function checkBlockWallsValidity()
+function checkBlockWallsValidity(map, gameContainer)
 {
     let isValid = true;
-    for(let i = 0;i<map.getRows-1; i++)
+    for(let i = 0;i<map.rows-1; i++)
     {
-        for(let j = 0;j<map.getColumns-1;j++)
+        for(let j = 0;j<map.columns-1;j++)
         {
             
-            if(map.getGrid[i][j] === "barrier" && map.getGrid[i+1][j] === "barrier" && map.getGrid[i][j+1] === "barrier" && map.getGrid[i+1][j+1] === "barrier")
+            if(map.grid[i][j] === "barrier" && map.grid[i+1][j] === "barrier" && map.grid[i][j+1] === "barrier" && map.grid[i+1][j+1] === "barrier")
             {
                 
-                markCellAsInvalid(i, j);
-                markCellAsInvalid(i+1, j);
-                markCellAsInvalid(i, j+1);
-                markCellAsInvalid(i+1, j+1);
+                markCellAsInvalid(gameContainer, i, j);
+                markCellAsInvalid(gameContainer, i+1, j);
+                markCellAsInvalid(gameContainer, i, j+1);
+                markCellAsInvalid(gameContainer, i+1, j+1);
                 isValid = false;
             }
         }

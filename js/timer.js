@@ -1,4 +1,4 @@
-class Stopwatch
+export class Stopwatch
 {
     #timerId = null;
     #startTime = 0;
