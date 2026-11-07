@@ -90,12 +90,17 @@ function checkValidity(gameContainer)
         }
     }
 
-    checkBlockWallsValidity()
+    let blockWallsCorrect = checkBlockWallsValidity();
 
     if(areWallsConnected())
     {
-        checkLandsValidity();
+        if(checkLandsValidity() && blockWallsCorrect)
+        {
+            return true;
+        }
     }
+
+    return false;
 
 }
 
@@ -178,6 +183,7 @@ function startBarrierBFS(firstWall)
 
 function checkLandsValidity()
 {
+    let isValid = true;
     map.getGrid.forEach((row, r) => row.forEach((cell, c) => {
 
         if(cell instanceof House)
@@ -187,15 +193,19 @@ function checkLandsValidity()
             if(landCount < cell.personCount)
             {
                 markCellAsInvalid(r, c);
+                isValid = false;
             }
 
             if(landCount > cell.personCount)
             {
                 markCellAsInvalid(r, c);
+                isValid = false;
             }
         }
 
     }));
+
+    return isValid;
 }
 
 function startLandBFS(x, y)
@@ -265,7 +275,7 @@ function includesElement(array, coord)
 
 function checkBlockWallsValidity()
 {
-    
+    let isValid = true;
     for(let i = 0;i<map.getRows-1; i++)
     {
         for(let j = 0;j<map.getColumns-1;j++)
@@ -278,9 +288,11 @@ function checkBlockWallsValidity()
                 markCellAsInvalid(i+1, j);
                 markCellAsInvalid(i, j+1);
                 markCellAsInvalid(i+1, j+1);
-
+                isValid = false;
             }
         }
     }
+
+    return isValid;
     
 }

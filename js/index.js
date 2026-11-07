@@ -7,22 +7,32 @@ const startButton = document.querySelector("#start");
 const formProblems = document.querySelector("#formProblems");
 const rulesButton = document.querySelector("#rulesButton");
 const rulesBox = document.querySelector("#rulesBox");
+const timerDisplay = document.querySelector("#timerDisplay");
+const victoryPage = document.querySelector("#victoryPage");
+const mainPageButton = document.querySelector("#mainPageButton");
+const playerDisplay = document.querySelector("#playerDisplay");
+const difficultyDisplay = document.querySelector("#difficultyDisplay");
+
+const stopwatch = new Stopwatch((timeString) => {
+    timerDisplay.textContent = timeString;
+});
 
 function isFormCorrect()
 {
+    let isEverythingCorrect = true;
     formProblems.innerHTML = "";
     if(playerName.value.trim() == "")
     {
         formProblems.innerHTML += `<li>Név nem megfelelő!</li>`;
-        return false;
+        isEverythingCorrect = false;
     }
 
     if(selectedDifficulty.value == "")
     {
         formProblems.innerHTML += `<li>Válasszon egy nehézségi szintet!!</li>`;
-        return false;
+        isEverythingCorrect = false;
     }
-    return true;
+    return isEverythingCorrect;
 }
 
 function handleStartButtonClick()
@@ -32,12 +42,14 @@ function handleStartButtonClick()
         mainPage.hidden = true;
         gamePage.hidden = false;
 
-        // showGamePage();
-
         generateGame(selectedDifficulty.value, gameContainer);
-    }
 
-    // hiba jelzése
+        playerDisplay.innerHTML = playerName.value;
+        difficultyDisplay.innerHTML = selectedDifficulty.querySelector("option:checked").innerHTML;
+
+        stopwatch.reset();
+        stopwatch.start();
+    }
 }
 
 function handleFieldLeftClick(event)
@@ -55,13 +67,21 @@ function handleFieldLeftClick(event)
             {
                 map.getGrid[x][y] = "barrier";
                 cell.innerHTML = `<img src="/media/barrier.png">`;
-                checkValidity(gameContainer);
+
+                if(checkValidity(gameContainer))
+                {
+                    handleVictory();
+                }
             }
             else if(map.getGrid[x][y] === "barrier")
             {
                 map.getGrid[x][y] = "grass";
                 cell.innerHTML = `<img src="/media/grass.png">`;
-                checkValidity(gameContainer);
+                
+                if(checkValidity(gameContainer))
+                {
+                    handleVictory();
+                }
             }
         }
     }
@@ -82,6 +102,22 @@ function handleFieldRightClick(event)
     }
 }
 
+function handleVictory()
+{
+    stopwatch.pause();
+
+    const finalTime = stopwatch.formattedTime;
+    const finalSeconds = stopwatch.elapsedSeconds;
+
+
+    gamePage.hidden = true;
+    victoryPage.hidden = false;
+
+    const victoryMessage = document.querySelector("#victoryMessage");
+
+    victoryMessage.innerHTML = `Gratulálok! Befejezési idő: ${finalTime}`;
+}
+
 function markCellAsInvalid(x, y)
 {
     const cell = document.querySelector(`.col[data-row="${x}"][data-col="${y}"]`);
@@ -93,3 +129,4 @@ rulesButton.addEventListener('click', () => rulesBox.hidden = !rulesBox.hidden);
 startButton.addEventListener('click', handleStartButtonClick);
 gameContainer.addEventListener('click', handleFieldLeftClick);
 gameContainer.addEventListener('contextmenu', handleFieldRightClick);
+mainPageButton.addEventListener('click', () => {victoryPage.hidden = true; mainPage.hidden = false;});
