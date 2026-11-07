@@ -30,6 +30,8 @@
 
         <button id="rulesButton">Játékszabályok</button>
 
+        <button id="savesButton">Játék betöltése</button>
+
         <div id="rulesBox" hidden>
             <p>A játék célja, hogy a rácson található házak köré a rajtuk lévő számnak megfelelő méretű, 
              kerítésekkel elhatárolt kerteket alakíts ki. Minden házhoz egyetlen, vízszintesen és függőlegesen 
@@ -39,6 +41,8 @@
               A mezőkre kattintva a bal egérgombbal válthatsz a fű és a kerítés között, a jobb egérgombbal pedig 
               segédjelölést helyezhetsz el a biztos lépések megtervezéséhez.</p>
         </div>
+
+        <div id="savesPage" hidden></div>
         
     </div>
 
@@ -51,11 +55,13 @@
             <span>Eltelt idő: <strong id="timerDisplay">00:00</strong></span>
         </div>
 
+        <button id="saveButton">Mentés</button>
+
         <div id="gameContainer"></div>
     </div>
 
      <div id="victoryPage" hidden>
-        <button id="mainPageButton">Főoldal</button>
+        <button id="mainPageButton">Kezdőlap</button>
 
         <p id="victoryMessage"></p>
      </div>

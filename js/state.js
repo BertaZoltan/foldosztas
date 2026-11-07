@@ -26,6 +26,14 @@ export class GameMap
     setCell(r, c, value) {
         this.#grid[r][c] = value;
     }
+
+    toJSON() {
+        return {
+            rows: this.#rows,
+            columns: this.#columns,
+            grid: this.#grid
+        };
+    }
 }
 
 export class House{
@@ -37,6 +45,10 @@ export class House{
 
     get personCount() {
         return this.#personCount;
+    }
+
+    toJSON() {
+        return { type: "house", personCount: this.#personCount };
     }
 };
 

@@ -18,6 +18,9 @@ const mainPageButton = document.querySelector("#mainPageButton");
 const playerDisplay = document.querySelector("#playerDisplay");
 const difficultyDisplay = document.querySelector("#difficultyDisplay");
 const victoryMessage = document.querySelector("#victoryMessage");
+const saveButton = document.querySelector("#saveButton");
+const savesButton = document.querySelector("#savesButton");
+const savesPage = document.querySelector("#savesPage");
 
 const stopwatch = new Stopwatch((timeString) => {
     timerDisplay.textContent = timeString;
@@ -30,6 +33,10 @@ const mapType = {
 };
 
 let map = null;
+
+let isDrawing = null;
+
+let drawMode = null;
 
 function isFormCorrect()
 {
@@ -72,9 +79,9 @@ function handleStartButtonClick()
     stopwatch.start();
 }
 
-function handleFieldLeftClick(event)
+function handleFieldLeftButtonDown(event)
 {
-    if(!event.target.matches("img"))
+    if(event.buttons !== 1 || !event.target.matches("img"))
     {
         return;
     }
@@ -84,27 +91,21 @@ function handleFieldLeftClick(event)
     const x = parseInt(cell.dataset.row);
     const y = parseInt(cell.dataset.col);
 
-    if(map.grid[x][y] === "grass")
+    if (map.grid[x][y] instanceof House)
     {
-        map.setCell(x, y, "barrier");
-        cell.innerHTML = `<img src="/media/barrier.png">`;
+        return;
+    }
 
-        if(checkValidity(map, gameContainer))
-        {
-            handleVictory();
-        }
-    }
-    else if(map.grid[x][y] === "barrier")
+    isDrawing = true;
+    drawMode = (map.grid[x][y] === "grass") ? "barrier" : "grass";
+
+    map.setCell(x, y, drawMode);
+    event.target.src = `/media/${drawMode}.png`;
+
+    if(checkValidity(map, gameContainer))
     {
-        map.setCell(x, y, "grass");
-        cell.innerHTML = `<img src="/media/grass.png">`;
-        
-        if(checkValidity(map, gameContainer))
-        {
-            handleVictory();
-        }
-    }
-        
+        handleVictory();
+    }   
 }
 
 function handleFieldRightClick(event)
@@ -122,6 +123,32 @@ function handleFieldRightClick(event)
     }
 }
 
+function handleMouseOverField(event)
+{
+    if(!isDrawing)
+    {
+        return;
+    }
+
+    const cell = event.target.closest(".col");
+
+    const x = parseInt(cell.dataset.row);
+    const y = parseInt(cell.dataset.col);
+
+    if (map.grid[x][y] instanceof House)
+    {
+        return;
+    }
+
+    map.setCell(x, y, drawMode);
+    event.target.src = `/media/${drawMode}.png`;
+
+    if(checkValidity(map, gameContainer))
+    {
+        handleVictory();
+    }
+}
+
 function handleVictory()
 {
     stopwatch.pause();
@@ -132,10 +159,50 @@ function handleVictory()
     victoryMessage.innerHTML = `Gratulálok! Befejezési idő: ${stopwatch.formattedTime}`;
 }
 
+function handleSaveButtonClick()
+{
+    stopwatch.pause();
+
+    const gameState = {
+        playerName: playerName.value.trim(),
+        difficulty: selectedDifficulty.value,
+        elapsedSeconds: stopwatch.elapsedSeconds,
+        map: map
+    };
+
+    localStorage.setItem('savedGame', JSON.stringify(gameState));
+
+    stopwatch.start();
+}
+
+function handleSavesButtonClick()
+{
+    loadSaves();
+    rulesBox.hidden = true;
+    savesPage.hidden = false;
+
+    saveGameState(playerName.value, selectedDifficulty.value, stopwatch.elapsedSeconds, map);
+}
+
+function loadSaves()
+{
+    const savedData = localStorage.getItem('savedGame');
+}
+
 rulesButton.addEventListener('click', () => rulesBox.hidden = !rulesBox.hidden);
 startButton.addEventListener('click', handleStartButtonClick);
-gameContainer.addEventListener('click', handleFieldLeftClick);
+gameContainer.addEventListener('dragstart', (e) => e.preventDefault());
+gameContainer.addEventListener('mousedown', handleFieldLeftButtonDown);
+gameContainer.addEventListener('mouseover', handleMouseOverField);
 gameContainer.addEventListener('contextmenu', handleFieldRightClick);
+saveButton.addEventListener('click', handleSaveButtonClick);
+savesButton.addEventListener('click', handleSavesButtonClick);
 mainPageButton.addEventListener('click', () => {
-    victoryPage.hidden = true; mainPage.hidden = false;
+    victoryPage.hidden = true;
+    mainPage.hidden = false;
+});
+
+window.addEventListener('mouseup', () => {
+    isDrawing = false;
+    drawMode = null;
 });
