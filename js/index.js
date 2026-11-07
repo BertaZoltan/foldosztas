@@ -74,7 +74,7 @@ function handleStartButtonClick()
 
 function handleFieldLeftClick(event)
 {
-    if(event.button !== 0 || !event.target.matches("img"))
+    if(!event.target.matches("img"))
     {
         return;
     }
