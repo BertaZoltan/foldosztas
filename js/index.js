@@ -15,7 +15,6 @@ const rulesButton = document.querySelector("#rulesButton");
 const rulesBox = document.querySelector("#rulesBox");
 const timerDisplay = document.querySelector("#timerDisplay");
 const victoryPage = document.querySelector("#victoryPage");
-//const mainPageButton = document.querySelector("#mainPageButton");
 const playerDisplay = document.querySelector("#playerDisplay");
 const difficultyDisplay = document.querySelector("#difficultyDisplay");
 const victoryMessage = document.querySelector("#victoryMessage");
@@ -111,6 +110,11 @@ function handleFieldLeftButtonDown(event)
     isDrawing = true;
     drawMode = (map.grid[x][y] === "grass") ? "barrier" : "grass";
 
+    if(cell.classList.contains("marked") && drawMode === "barrier")
+    {
+        return;
+    }
+
     map.setCell(x, y, drawMode);
     event.target.src = `/media/${drawMode}.png`;
 
@@ -129,7 +133,7 @@ function handleFieldRightClick(event)
     const x = parseInt(cell.dataset.row);
     const y = parseInt(cell.dataset.col);
 
-    if(event.target.matches("img") && !(map.grid[x][y] instanceof House))
+    if(event.target.matches("img") && !(map.grid[x][y] instanceof House) && map.grid[x][y] !== "barrier")
     {
         cell.classList.toggle("marked");
     }
@@ -137,12 +141,12 @@ function handleFieldRightClick(event)
 
 function handleMouseOverField(event)
 {
-    if(!isDrawing)
+    const cell = event.target.closest(".col");
+
+    if(!isDrawing || (cell.classList.contains("marked") && drawMode === "barrier"))
     {
         return;
     }
-
-    const cell = event.target.closest(".col");
 
     const x = parseInt(cell.dataset.row);
     const y = parseInt(cell.dataset.col);
@@ -228,6 +232,7 @@ function handleLoadSaveClick(event)
 
         playerName.value = targetSave.name;
         playerDisplay.textContent = targetSave.name;
+        selectedDifficulty.value = targetSave.difficulty;
         difficultyDisplay.textContent = targetSave.difficulty;
 
         map = restoreGameMap(targetSave.map);
@@ -260,13 +265,22 @@ function handleLeaderboardButtonClick(difficulty)
 
     if (victoryList.length === 0)
     {
-        leaderboardPage.innerHTML = `<p>Még senki nem csinálta meg ezt a szintet.</p>`;
+        leaderboardPage.innerHTML = `
+        <h3>${diffLabels[difficulty]} pálya dicsőségkönyve</h3><br>
+        <p>Még senki nem csinálta meg ezt a szintet.</p>`;
         return;
     }
 
     leaderboardPage.innerHTML = `
-        <h3>${diffLabels[difficulty]} pálya dicsőségkönyve</h3>
-    <ol>${victoryList.map(v => `<li>${v.name}, ${v.difficulty}, (${Math.floor(v.elapsed / 60)}p ${v.elapsed % 60}mp)</li>`).join("")}</ol>`;
+    <h3>${diffLabels[difficulty]} pálya dicsőségkönyve</h3>
+    <table>
+        <tr>
+            <th>Név</th>
+            <th>Idő</th>
+        </tr> 
+        
+        ${victoryList.map(v => `<tr><td>${v.name}</td><td>(${Math.floor(v.elapsed / 60)}p ${v.elapsed % 60}mp)</td></tr>`).join("")}
+    </table>`;
 }
 
 rulesButton.addEventListener('click', () => {

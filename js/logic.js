@@ -71,7 +71,7 @@ function areWallsConnected(map)
 
     const connectedCount = startBFS(map, firstWall[0], firstWall[1], (cell) => cell === "barrier");
 
-    return countBarrierCells === connectedCount.count /*&& countBarrierCells != 1*/;
+    return countBarrierCells === connectedCount.count;
 }
 
 function startBFS(map, x, y, condition)
