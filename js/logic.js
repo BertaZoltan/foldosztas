@@ -148,13 +148,7 @@ function checkLandsValidity(map, gameContainer)
         {
             const count = startBFS(map, r, c, (cell) => cell !== "barrier");
 
-            if(count.count < cell.personCount)
-            {
-                markCellAsInvalid(gameContainer, r, c);
-                isValid = false;
-            }
-
-            if(count.count > cell.personCount)
+            if(count.count !== cell.personCount)
             {
                 markCellAsInvalid(gameContainer, r, c);
                 isValid = false;
