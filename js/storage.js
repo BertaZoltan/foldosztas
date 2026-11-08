@@ -1,15 +1,40 @@
 import {GameMap, House} from './state.js'
 
-const STORAGE_KEY = 'foldosztas_saves';
+const GAME_STORAGE_KEY = 'foldosztas_saves';
+const LEADERBOARD_STORAGE_KEY = 'foldosztas_leaderboard';
 
-export function getAllSaves() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+export function getAllVictory()
+{
+    const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+}
+
+export function saveVictory(playerName, difficulty, elapsedSeconds)
+{
+    const saves = getAllVictory();
+    const now = new Date();
+    
+    const newSave = {
+        id: Date.now().toString(),
+        name: playerName,
+        createdAt: now,
+        difficulty: difficulty,
+        elapsed: elapsedSeconds
+    };
+
+    saves.unshift(newSave);
+    localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(saves));
+    return newSave;
+}
+
+export function getAllGameSaves() {
+    const raw = localStorage.getItem(GAME_STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
 }
 
 export function saveGameState(playerName, difficulty, elapsedSeconds, map)
 {
-    const saves = getAllSaves();
+    const saves = getAllGameSaves();
     const now = new Date();
     
     const newSave = {
@@ -28,7 +53,7 @@ export function saveGameState(playerName, difficulty, elapsedSeconds, map)
     };
 
     saves.unshift(newSave);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saves));
+    localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(saves));
     return newSave;
 }
 
@@ -45,8 +70,8 @@ export function restoreGameMap(mapData)
     return new GameMap(mapData.rows, mapData.columns, restoredGrid);
 }
 
-export function deleteSave(id)
+export function deleteGameSave(id)
 {
-    const saves = getAllSaves().filter(save => save.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saves));
+    const saves = getAllGameSaves().filter(save => save.id !== id);
+    localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(saves));
 }

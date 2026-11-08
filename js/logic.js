@@ -8,9 +8,22 @@ export function checkValidity(map, gameContainer)
 
     let blockWallsCorrect = checkBlockWallsValidity(map, gameContainer);
 
+    let totalHouseNeeds = 0;
+    let totalWalls = 0;
+
+    map.grid.forEach(row => row.forEach(cell => {
+        if (cell instanceof House) {
+            totalHouseNeeds += cell.personCount;
+        } else if (cell === "barrier") {
+            totalWalls++;
+        }
+    }));
+
+    const isBoardFullyCovered = (totalHouseNeeds + totalWalls) === (map.rows * map.columns);
+
     if(areWallsConnected(map))
     {
-        if(checkLandsValidity(map, gameContainer) && blockWallsCorrect)
+        if(checkLandsValidity(map, gameContainer) && blockWallsCorrect && isBoardFullyCovered)
         {
             return true;
         }
@@ -58,12 +71,18 @@ function areWallsConnected(map)
 
     const connectedCount = startBFS(map, firstWall[0], firstWall[1], (cell) => cell === "barrier");
 
-    return countBarrierCells === connectedCount && countBarrierCells != 1;
+    return countBarrierCells === connectedCount.count /*&& countBarrierCells != 1*/;
 }
 
 function startBFS(map, x, y, condition)
 {
     let count = 1;
+
+    let houses = [];
+
+    if (map.grid[x][y] instanceof House) {
+        houses.push([x, y]);
+    }
 
     let queue = new Queue();
 
@@ -107,13 +126,17 @@ function startBFS(map, x, y, condition)
                 visited.push([cell[0], cell[1]]);
 
                 queue.add([cell[0], cell[1]]);
+
+                if (map.grid[cell[0]][cell[1]] instanceof House) {
+                    houses.push([cell[0], cell[1]]);
+                }
             }
 
         });
     }
 
 
-    return count;
+    return {count, houseCount: houses.length};
 }
 
 function checkLandsValidity(map, gameContainer)
@@ -123,15 +146,21 @@ function checkLandsValidity(map, gameContainer)
 
         if(cell instanceof House)
         {
-            const landCount = startBFS(map, r, c, (cell) => cell !== "barrier");
+            const count = startBFS(map, r, c, (cell) => cell !== "barrier");
 
-            if(landCount < cell.personCount)
+            if(count.count < cell.personCount)
             {
                 markCellAsInvalid(gameContainer, r, c);
                 isValid = false;
             }
 
-            if(landCount > cell.personCount)
+            if(count.count > cell.personCount)
+            {
+                markCellAsInvalid(gameContainer, r, c);
+                isValid = false;
+            }
+
+            if(count.houseCount > 1)
             {
                 markCellAsInvalid(gameContainer, r, c);
                 isValid = false;

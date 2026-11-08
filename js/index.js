@@ -2,7 +2,7 @@ import { Stopwatch } from './timer.js';
 import { GameMap, House, easyMap, mediumMap, hardMap } from './state.js';
 import { generateGrid } from './generators.js';
 import { checkValidity } from './logic.js';
-import {getAllSaves, saveGameState, restoreGameMap, deleteSave} from './storage.js';
+import {getAllGameSaves, saveGameState, restoreGameMap, deleteGameSave, getAllVictory, saveVictory} from './storage.js';
 
 const mainPage = document.querySelector("#mainPage");
 const gamePage = document.querySelector("#gamePage");
@@ -15,13 +15,18 @@ const rulesButton = document.querySelector("#rulesButton");
 const rulesBox = document.querySelector("#rulesBox");
 const timerDisplay = document.querySelector("#timerDisplay");
 const victoryPage = document.querySelector("#victoryPage");
-const mainPageButton = document.querySelector("#mainPageButton");
+//const mainPageButton = document.querySelector("#mainPageButton");
 const playerDisplay = document.querySelector("#playerDisplay");
 const difficultyDisplay = document.querySelector("#difficultyDisplay");
 const victoryMessage = document.querySelector("#victoryMessage");
 const saveButton = document.querySelector("#saveButton");
 const savesButton = document.querySelector("#savesButton");
 const savesPage = document.querySelector("#savesPage");
+const leaderboardPage = document.querySelector("#leaderboardPage");
+const easyLeaderboardButton = document.querySelector("#easyLeaderboardButton");
+const mediumLeaderboardButton = document.querySelector("#mediumLeaderboardButton");
+const hardLeaderboardButton = document.querySelector("#hardLeaderboardButton");
+const mainPageButtons = document.querySelectorAll(".mainPageButton");
 
 const stopwatch = new Stopwatch((timeString) => {
     timerDisplay.textContent = timeString;
@@ -31,6 +36,12 @@ const mapType = {
     easy: easyMap,
     medium: mediumMap,
     hard: hardMap
+};
+
+const diffLabels = {
+    easy: "könnyű",
+    medium: "közepes",
+    hard: "nehéz"
 };
 
 let map = null;
@@ -154,10 +165,12 @@ function handleVictory()
 {
     stopwatch.pause();
 
+    saveVictory(playerName.value, selectedDifficulty.value, stopwatch.elapsedSeconds);
+
     gamePage.hidden = true;
     victoryPage.hidden = false;
 
-    victoryMessage.innerHTML = `Gratulálok! Befejezési idő: ${stopwatch.formattedTime}`;
+    victoryMessage.innerHTML = `Gratulálok ${playerName.value}! Megcsináltad a ${diffLabels[selectedDifficulty.value]} pályát! Befejezési idő: ${stopwatch.formattedTime}`;
 }
 
 function handleSaveButtonClick()
@@ -171,14 +184,15 @@ function handleSaveButtonClick()
 
 function handleSavesButtonClick()
 {
-    loadAllSaves();
+    loadAllGameSaves();
     rulesBox.hidden = true;
+    leaderboardPage.hidden = true;
     savesPage.hidden = false;
 }
 
-function loadAllSaves()
+function loadAllGameSaves()
 {
-    const savedGames= getAllSaves();
+    const savedGames= getAllGameSaves();
 
     if (savedGames.length === 0)
     {
@@ -195,7 +209,7 @@ function loadAllSaves()
                                         <button class="load-save-button" data-id="${save.id}">Betöltés</button>
                                         <button class="delete-save-button" data-id="${save.id}">Törlés</button>
                                     </div>
-                                </li>`)}
+                                </li>`).join("")}
                             </ul>`;
 }
 
@@ -204,7 +218,7 @@ function handleLoadSaveClick(event)
     if (event.target.classList.contains('load-save-button'))
     {
         const saveId = event.target.dataset.id;
-        const savedGames = getAllSaves();
+        const savedGames = getAllGameSaves();
         const targetSave = savedGames.find(s => s.id === saveId);
 
         if (!targetSave)
@@ -219,6 +233,8 @@ function handleLoadSaveClick(event)
         map = restoreGameMap(targetSave.map);
         gameContainer.innerHTML = generateGrid(map.grid);
 
+        checkValidity(map, gameContainer);
+
         stopwatch.setTime(targetSave.elapsed);
         stopwatch.start();
 
@@ -229,12 +245,35 @@ function handleLoadSaveClick(event)
     if (event.target.classList.contains('delete-save-button'))
     {
         const saveId = event.target.dataset.id;
-        deleteSave(saveId);
-        loadAllSaves();
+        deleteGameSave(saveId);
+        loadAllGameSaves();
     }
 }
 
-rulesButton.addEventListener('click', () => rulesBox.hidden = !rulesBox.hidden);
+function handleLeaderboardButtonClick(difficulty)
+{
+    const victoryList = getAllVictory().filter(v => v.difficulty === difficulty).sort((a, b) => a.elapsed - b.elapsed);
+
+    leaderboardPage.hidden = false;
+    rulesBox.hidden = true;
+    savesPage.hidden = true;
+
+    if (victoryList.length === 0)
+    {
+        leaderboardPage.innerHTML = `<p>Még senki nem csinálta meg ezt a szintet.</p>`;
+        return;
+    }
+
+    leaderboardPage.innerHTML = `
+        <h3>${diffLabels[difficulty]} pálya dicsőségkönyve</h3>
+    <ol>${victoryList.map(v => `<li>${v.name}, ${v.difficulty}, (${Math.floor(v.elapsed / 60)}p ${v.elapsed % 60}mp)</li>`).join("")}</ol>`;
+}
+
+rulesButton.addEventListener('click', () => {
+    rulesBox.hidden = !rulesBox.hidden;
+    leaderboardPage.hidden = true;
+    savesPage.hidden = true;
+});
 startButton.addEventListener('click', handleStartButtonClick);
 gameContainer.addEventListener('dragstart', (e) => e.preventDefault());
 gameContainer.addEventListener('mousedown', handleFieldLeftButtonDown);
@@ -243,10 +282,15 @@ gameContainer.addEventListener('contextmenu', handleFieldRightClick);
 saveButton.addEventListener('click', handleSaveButtonClick);
 savesButton.addEventListener('click', handleSavesButtonClick);
 savesPage.addEventListener('click', handleLoadSaveClick)
-mainPageButton.addEventListener('click', () => {
+easyLeaderboardButton.addEventListener('click', () => handleLeaderboardButtonClick('easy'));
+mediumLeaderboardButton.addEventListener('click', () => handleLeaderboardButtonClick('medium'));
+hardLeaderboardButton.addEventListener('click', () => handleLeaderboardButtonClick('hard'));
+mainPageButtons.forEach(button => button.addEventListener('click', () => {
+    stopwatch.pause();
     victoryPage.hidden = true;
+    gamePage.hidden = true;
     mainPage.hidden = false;
-});
+}));
 
 window.addEventListener('mouseup', () => {
     isDrawing = false;

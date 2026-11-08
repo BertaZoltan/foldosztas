@@ -32,11 +32,11 @@
 
         <button id="savesButton">Játék betöltése</button> <br>
 
-        <!--<h2>Ranglista</h2><br>
+        <h2>Ranglista</h2><br>
 
-        <button id="easyLeaderBoardButton">Könnyű</button>
-        <button id="mediumLeaderBoardButton">Közepes</button>
-        <button id="hardLeaderBoardButton">Nehéz</button> -->
+        <button id="easyLeaderboardButton">Könnyű</button>
+        <button id="mediumLeaderboardButton">Közepes</button>
+        <button id="hardLeaderboardButton">Nehéz</button>
 
 
 
@@ -51,25 +51,27 @@
         </div>
 
         <div id="savesPage" hidden></div>
+
+        <div id="leaderboardPage" hidden></div>
         
     </div>
 
     <div id="gamePage" hidden>
 
         <div class="stats-bar">
-            <span>Pálya neve: <strong id="levelName"></strong></span>
-            <span>Nehézség: <strong id="difficultyDisplay"></strong></span> <br>
             <span>Játékos: <strong id="playerDisplay"></strong></span>
+            <span>Nehézség: <strong id="difficultyDisplay"></strong></span> <br>
             <span>Eltelt idő: <strong id="timerDisplay">00:00</strong></span>
         </div>
 
+        <button class="mainPageButton">Kezdőlap</button>
         <button id="saveButton">Mentés</button>
 
         <div id="gameContainer"></div>
     </div>
 
      <div id="victoryPage" hidden>
-        <button id="mainPageButton">Kezdőlap</button>
+        <button class="mainPageButton">Kezdőlap</button>
 
         <p id="victoryMessage"></p>
      </div>
