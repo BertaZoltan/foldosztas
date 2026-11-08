@@ -49,6 +49,15 @@ export class Stopwatch
         return Math.floor(this.#elapsedTime / 1000);
     }
 
+    setTime(seconds)
+    {
+        this.pause();
+        this.#elapsedTime = seconds * 1000;
+        if (this.#onTick) {
+            this.#onTick(this.formattedTime);
+        }
+    }
+
     get formattedTime()
     {
         const total = this.elapsedSeconds;

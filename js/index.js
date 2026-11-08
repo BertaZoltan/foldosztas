@@ -2,6 +2,7 @@ import { Stopwatch } from './timer.js';
 import { GameMap, House, easyMap, mediumMap, hardMap } from './state.js';
 import { generateGrid } from './generators.js';
 import { checkValidity } from './logic.js';
+import {getAllSaves, saveGameState, restoreGameMap, deleteSave} from './storage.js';
 
 const mainPage = document.querySelector("#mainPage");
 const gamePage = document.querySelector("#gamePage");
@@ -163,30 +164,74 @@ function handleSaveButtonClick()
 {
     stopwatch.pause();
 
-    const gameState = {
-        playerName: playerName.value.trim(),
-        difficulty: selectedDifficulty.value,
-        elapsedSeconds: stopwatch.elapsedSeconds,
-        map: map
-    };
-
-    localStorage.setItem('savedGame', JSON.stringify(gameState));
+    saveGameState(playerName.value, selectedDifficulty.value, stopwatch.elapsedSeconds, map);
 
     stopwatch.start();
 }
 
 function handleSavesButtonClick()
 {
-    loadSaves();
+    loadAllSaves();
     rulesBox.hidden = true;
     savesPage.hidden = false;
-
-    saveGameState(playerName.value, selectedDifficulty.value, stopwatch.elapsedSeconds, map);
 }
 
-function loadSaves()
+function loadAllSaves()
 {
-    const savedData = localStorage.getItem('savedGame');
+    const savedGames= getAllSaves();
+
+    if (savedGames.length === 0)
+    {
+        savesPage.innerHTML = `<p>Nincsenek mentett játékállások.</p>`;
+        return;
+    }
+
+    savesPage.innerHTML = `<ul>
+    ${savedGames.map(save => `<li>
+                                    <span>
+                                        <strong>${save.name}</strong> — ${save.difficulty} (${Math.floor(save.elapsed / 60)}p ${save.elapsed % 60}mp)
+                                    </span>
+                                    <div>
+                                        <button class="load-save-button" data-id="${save.id}">Betöltés</button>
+                                        <button class="delete-save-button" data-id="${save.id}">Törlés</button>
+                                    </div>
+                                </li>`)}
+                            </ul>`;
+}
+
+function handleLoadSaveClick(event)
+{
+    if (event.target.classList.contains('load-save-button'))
+    {
+        const saveId = event.target.dataset.id;
+        const savedGames = getAllSaves();
+        const targetSave = savedGames.find(s => s.id === saveId);
+
+        if (!targetSave)
+        {
+            return;
+        }
+
+        playerName.value = targetSave.name;
+        playerDisplay.textContent = targetSave.name;
+        difficultyDisplay.textContent = targetSave.difficulty;
+
+        map = restoreGameMap(targetSave.map);
+        gameContainer.innerHTML = generateGrid(map.grid);
+
+        stopwatch.setTime(targetSave.elapsed);
+        stopwatch.start();
+
+        mainPage.hidden = true;
+        gamePage.hidden = false;
+    }
+
+    if (event.target.classList.contains('delete-save-button'))
+    {
+        const saveId = event.target.dataset.id;
+        deleteSave(saveId);
+        loadAllSaves();
+    }
 }
 
 rulesButton.addEventListener('click', () => rulesBox.hidden = !rulesBox.hidden);
@@ -197,6 +242,7 @@ gameContainer.addEventListener('mouseover', handleMouseOverField);
 gameContainer.addEventListener('contextmenu', handleFieldRightClick);
 saveButton.addEventListener('click', handleSaveButtonClick);
 savesButton.addEventListener('click', handleSavesButtonClick);
+savesPage.addEventListener('click', handleLoadSaveClick)
 mainPageButton.addEventListener('click', () => {
     victoryPage.hidden = true;
     mainPage.hidden = false;
