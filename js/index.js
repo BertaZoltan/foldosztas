@@ -116,7 +116,7 @@ function handleFieldLeftButtonDown(event)
     }
 
     map.setCell(x, y, drawMode);
-    event.target.src = `/media/${drawMode}.png`;
+    event.target.src = `media/${drawMode}.png`;
 
     if(checkValidity(map, gameContainer))
     {
@@ -157,7 +157,7 @@ function handleMouseOverField(event)
     }
 
     map.setCell(x, y, drawMode);
-    event.target.src = `/media/${drawMode}.png`;
+    event.target.src = `media/${drawMode}.png`;
 
     if(checkValidity(map, gameContainer))
     {
