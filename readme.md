@@ -2,7 +2,7 @@
 
 A browser-based grid logic puzzle game built with modular Vanilla JavaScript, HTML5, and CSS3. The objective is to enclose houses with fences into isolated gardens matching each house's required size while maintaining a single continuous fence network.
 
-🔗 **[Play Live Demo](#)**
+🔗 **[Play Live Demo](https://bertazoltan.github.io/foldosztas/)**
 
 ![Gameplay shot](docs/image.png)
 
@@ -40,3 +40,10 @@ A browser-based grid logic puzzle game built with modular Vanilla JavaScript, HT
 │   └── utils.js         # Custom Queue data structure for BFS
 ├── media/               # Tile sprites (grass, barrier, numbered houses)
 └── index.html           # Single-page application views
+```
+
+### Key Technical Highlights
+
+- **Graph-Based Validation Engine (`logic.js`):** Uses a custom `Queue` implementation and Breadth-First Search (BFS) to verify fence connectivity, measure individual garden sizes, detect merged gardens, and highlight rule violations in real time.
+- **State Serialization (`storage.js`):** Serializes custom class instances (`GameMap`, `House`) into JSON for multi-slot game saving/loading and tracks best completion times per difficulty level.
+- **Ergonomic Input Handling (`index.js`):** Supports smooth drag-to-draw fence placement while protecting user-marked cells from accidental overwrites.
